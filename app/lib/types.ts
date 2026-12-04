@@ -112,3 +112,22 @@ export const orderStatusLabel: Record<number, string> = {
   4: "已完成",
   5: "已取消",
 };
+
+export type AiOrderItem = {
+  type: "dish" | "setmeal";
+  id: number;
+  name: string;
+  image: string;
+  price: number;
+  description: string;
+  reason: string;
+  quantity: number;
+};
+
+export type AiOrderResult = {
+  reply: string;
+  items: AiOrderItem[];
+  total: number;
+  people: number;
+  budget: number | null;
+};
