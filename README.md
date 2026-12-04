@@ -143,4 +143,6 @@ Schema 位于 `db/schema.ts`，迁移文件位于 `drizzle/`。
 
 ## GitHub
 
-源码仓库发布后，可以在 GitHub 查看、下载和继续开发。公网入口与 GitHub Pages 分离：GitHub 保存代码，当前公网网址由运行中的全栈服务与 HTTPS 隧道提供。
+- GitHub 源码：https://github.com/wine1133/tunan-jinsheng-waimai
+- 公网体验：https://a524c9b0fdeacd.app.lhr.life
+- GitHub 保存完整代码，公网网址由运行中的全栈服务与 HTTPS 隧道提供。
