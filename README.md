@@ -4,8 +4,8 @@
 
 ## 当前公网入口
 
-- 顾客端：https://a524c9b0fdeacd.app.lhr.life
-- 商家端：https://a524c9b0fdeacd.app.lhr.life/admin
+- 顾客端：https://b90f6fdc405820.app.lhr.life
+- 商家端：https://b90f6fdc405820.app.lhr.life/admin
 - 后台演示账号：`admin` / `123456`
 
 > 当前地址通过 localhost.run HTTPS 隧道发布。保持本机不休眠、不断网且相关进程运行，即可持续访问；免费隧道在重启或网络重连后可能更换域名，不提供付费 SLA。
@@ -144,5 +144,5 @@ Schema 位于 `db/schema.ts`，迁移文件位于 `drizzle/`。
 ## GitHub
 
 - GitHub 源码：https://github.com/wine1133/tunan-jinsheng-waimai
-- 公网体验：https://a524c9b0fdeacd.app.lhr.life
+- 公网体验：https://b90f6fdc405820.app.lhr.life
 - GitHub 保存完整代码，公网网址由运行中的全栈服务与 HTTPS 隧道提供。
