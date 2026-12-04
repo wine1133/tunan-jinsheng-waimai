@@ -15,6 +15,7 @@ import {
   Minus,
   Plus,
   Search,
+  Send,
   ShoppingBag,
   Sparkles,
   Star,
@@ -23,9 +24,12 @@ import {
   X,
 } from "lucide-react";
 import { api } from "../lib/api";
-import { CartLine, Dish, MenuData, Order, Setmeal, money, orderStatusLabel } from "../lib/types";
+import { AiOrderItem, AiOrderResult, CartLine, Dish, MenuData, Order, Setmeal, money, orderStatusLabel } from "../lib/types";
 
 type StorefrontProps = { initialView?: "menu" | "orders" };
+type AiChatMessage = { id: string; role: "user" | "assistant"; text: string; items?: AiOrderItem[] };
+
+const aiQuickPrompts = ["一个人，30元以内，想吃辣", "两个人，想吃暖胃套餐", "清淡一点，有饭有汤", "想带点甜的收个尾"];
 
 const fallbackImage = "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=82";
 
@@ -76,6 +80,10 @@ export default function Storefront({ initialView = "menu" }: StorefrontProps) {
   const [orderLookup, setOrderLookup] = useState("");
   const [form, setForm] = useState({ consignee: "", phone: "", address: "", remark: "", payMethod: 1 });
   const [toast, setToast] = useState("");
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiInput, setAiInput] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiMessages, setAiMessages] = useState<AiChatMessage[]>([{ id: "welcome", role: "assistant", text: "我是兔南的点餐小助手。告诉我几个人、想吃什么口味、预算多少，我来帮你搭配。" }]);
 
   useEffect(() => {
     api<MenuData>("/api/menu")
@@ -136,7 +144,7 @@ export default function Storefront({ initialView = "menu" }: StorefrontProps) {
   const payable = Math.max(0, subtotal + deliveryFee - discount);
   const categories = menu?.categories.filter((category) => category.type === 1) || [];
 
-  function addItem(type: "dish" | "setmeal", item: Dish | Setmeal) {
+  function addItem(type: "dish" | "setmeal", item: Pick<Dish | Setmeal | AiOrderItem, "id" | "name" | "image" | "price" | "description">, announce = true) {
     const key = `${type}-${item.id}`;
     setCart((current) => {
       const existing = current.find((line) => line.key === key);
@@ -152,7 +160,33 @@ export default function Storefront({ initialView = "menu" }: StorefrontProps) {
         description: item.description,
       }];
     });
-    setToast(`已加入 ${item.name}`);
+    if (announce) setToast(`已加入 ${item.name}`);
+  }
+
+  async function askAi(rawMessage: string) {
+    const message = rawMessage.trim();
+    if (!message || aiLoading) return;
+    const userMessage: AiChatMessage = { id: `u-${Date.now()}`, role: "user", text: message };
+    setAiMessages((current) => [...current, userMessage]);
+    setAiInput("");
+    setAiLoading(true);
+    try {
+      const result = await api<AiOrderResult>("/api/ai/order", { method: "POST", body: JSON.stringify({ message }) });
+      setAiMessages((current) => [...current, { id: `a-${Date.now()}`, role: "assistant", text: result.reply, items: result.items }]);
+    } catch (error) {
+      setAiMessages((current) => [...current, { id: `e-${Date.now()}`, role: "assistant", text: error instanceof Error ? error.message : "我刚刚走神了，再说一次好吗？" }]);
+    } finally {
+      setAiLoading(false);
+    }
+  }
+
+  function addAiItem(item: AiOrderItem) {
+    addItem(item.type, item);
+  }
+
+  function addAllAiItems(items: AiOrderItem[]) {
+    items.forEach((item) => addItem(item.type, item, false));
+    setToast(`已把 ${items.length} 份推荐加入购物车`);
   }
 
   function setQuantity(key: string, quantity: number) {
@@ -287,6 +321,7 @@ export default function Storefront({ initialView = "menu" }: StorefrontProps) {
               <div className="hero-actions">
                 <a className="primary-button" href="#menu">开始点餐 <ArrowDown size={17} /></a>
                 <Link className="text-button" href="/orders">查看我的订单 <ArrowRight size={16} /></Link>
+                <button className="ai-hero-button" type="button" onClick={() => setAiOpen(true)}><Sparkles size={16} /> AI 帮我点</button>
               </div>
               <div className="hero-metrics">
                 <div><strong>28<small>分钟</small></strong><span>平均送达</span></div>
@@ -388,6 +423,7 @@ export default function Storefront({ initialView = "menu" }: StorefrontProps) {
       <nav className="mobile-app-nav" aria-label="手机 App 导航">
         <Link href="/" className={!isOrdersPage ? "active" : ""}><Home size={20} /><span>点餐</span></Link>
         <Link href="/orders" className={isOrdersPage ? "active" : ""}><ClipboardList size={20} /><span>订单</span></Link>
+        <button type="button" onClick={() => setAiOpen(true)}><Sparkles size={20} /><span>AI点餐</span></button>
         <Link href="/admin"><Store size={20} /><span>经营</span></Link>
       </nav>
 
@@ -396,6 +432,54 @@ export default function Storefront({ initialView = "menu" }: StorefrontProps) {
         <p>认真做饭，准时送到。兔南今生外卖 · 南城兔耳巷 17 号</p>
         <div><Link href="/admin">商家登录</Link><span>·</span><Link href="/orders">订单查询</Link><span>·</span><span>客服 400-888-0520</span></div>
       </footer>
+
+
+      <button className="ai-floating-button" type="button" onClick={() => setAiOpen(true)} aria-label="打开 AI 点餐助手">
+        <span><Sparkles size={19} /></span><b>AI 点餐</b>
+      </button>
+
+      {aiOpen && (
+        <div className="ai-panel-backdrop" onMouseDown={() => setAiOpen(false)}>
+          <aside className="ai-panel" onMouseDown={(event) => event.stopPropagation()} aria-label="AI 点餐助手">
+            <div className="ai-panel-head">
+              <div className="ai-avatar"><Sparkles size={19} /></div>
+              <div><strong>兔南 AI 点餐顾问</strong><span><i /> 正在根据今天的菜单思考</span></div>
+              <button type="button" className="icon-button" onClick={() => setAiOpen(false)} aria-label="关闭 AI 点餐"><X size={18} /></button>
+            </div>
+            <div className="ai-chat-body">
+              <div className="ai-date-line">今天想吃什么？</div>
+              {aiMessages.map((message) => (
+                <div key={message.id} className={`ai-message ${message.role}`}>
+                  {message.role === "assistant" && <span className="ai-message-mark">🐰</span>}
+                  <div className="ai-message-content">
+                    <p>{message.text}</p>
+                    {message.items?.length ? (
+                      <div className="ai-recommendations">
+                        {message.items.map((item) => (
+                          <div className="ai-recommend-card" key={`${item.type}-${item.id}`}>
+                            <img src={item.image || fallbackImage} alt={item.name} />
+                            <div><strong>{item.name}</strong><small>{item.reason}</small><span>¥{money(item.price)}</span></div>
+                            <button type="button" onClick={() => addAiItem(item)} aria-label={`加入 ${item.name}`}><Plus size={16} /></button>
+                          </div>
+                        ))}
+                        {message.items.length > 1 && <button className="ai-add-all" type="button" onClick={() => addAllAiItems(message.items!)}>全部加入购物车 · ¥{money(message.items.reduce((sum, item) => sum + item.price * item.quantity, 0))} <ArrowRight size={15} /></button>}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+              {aiLoading && <div className="ai-message assistant"><span className="ai-message-mark">🐰</span><div className="ai-typing"><i /><i /><i /></div></div>}
+            </div>
+            <div className="ai-quick-prompts">
+              {aiQuickPrompts.map((prompt) => <button key={prompt} type="button" onClick={() => void askAi(prompt)} disabled={aiLoading}>{prompt}</button>)}
+            </div>
+            <form className="ai-composer" onSubmit={(event) => { event.preventDefault(); void askAi(aiInput); }}>
+              <input value={aiInput} onChange={(event) => setAiInput(event.target.value)} placeholder="例如：两个人，想吃暖胃的，预算80" aria-label="告诉 AI 你想吃什么" />
+              <button type="submit" disabled={!aiInput.trim() || aiLoading} aria-label="发送"><Send size={18} /></button>
+            </form>
+          </aside>
+        </div>
+      )}
 
       {cartQuantity > 0 && !cartOpen && (
         <button className="mobile-cart-bar" type="button" onClick={() => setCartOpen(true)}>
