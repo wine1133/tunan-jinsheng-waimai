@@ -8,7 +8,7 @@ const outLog = join(root, "preview.out.log");
 const errLog = join(root, "preview.err.log");
 let tunnelOut = join(root, "tunnel-current.out.log");
 const tunnelErr = join(root, "tunnel-current.err.log");
-const urlPattern = /https:\/\/[a-z0-9]+\.app\.lhr\.life/;
+const urlPattern = /https:\/\/[a-z0-9-]+\.(?:trycloudflare\.com|app\.lhr\.life)/;
 
 function log(message) { console.log(`\n[兔南上线] ${message}`); }
 function run(command, args) {
@@ -77,10 +77,15 @@ if (!publicUrl) {
   tunnelOut = join(root, `tunnel-${Date.now()}.out.log`);
   const tunnelErrorPath = join(root, `tunnel-${Date.now()}.err.log`);
   log("开通公网 HTTPS");
-  spawnHidden("C:\\Windows\\System32\\OpenSSH\\ssh.exe", [
-    "-T", "-o", "StrictHostKeyChecking=no", "-o", "ServerAliveInterval=30",
-    "-o", "ServerAliveCountMax=3", "-R", "80:localhost:3000", "nokey@localhost.run",
-  ], tunnelOut, tunnelErrorPath);
+  const cloudflaredPath = "C:\\Program Files (x86)\\cloudflared\\cloudflared.exe";
+  if (existsSync(cloudflaredPath)) {
+    spawnHidden(cloudflaredPath, ["tunnel", "--url", "http://127.0.0.1:3000", "--no-autoupdate"], tunnelOut, tunnelErrorPath);
+  } else {
+    spawnHidden("C:\\Windows\\System32\\OpenSSH\\ssh.exe", [
+      "-T", "-o", "StrictHostKeyChecking=no", "-o", "ServerAliveInterval=30",
+      "-o", "ServerAliveCountMax=3", "-R", "80:localhost:3000", "nokey@localhost.run",
+    ], tunnelOut, tunnelErrorPath);
+  }
   for (let i = 0; i < 20; i += 1) {
     await sleep(2000);
     publicUrl = readUrl(tunnelOut);
