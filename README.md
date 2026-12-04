@@ -4,11 +4,11 @@
 
 ## 当前公网入口
 
-- 顾客端：https://b90f6fdc405820.app.lhr.life
-- 商家端：https://b90f6fdc405820.app.lhr.life/admin
+- 顾客端：https://accuracy-homeland-kong-core.trycloudflare.com
+- 商家端：https://accuracy-homeland-kong-core.trycloudflare.com/admin
 - 后台演示账号：`admin` / `123456`
 
-> 当前地址通过 localhost.run HTTPS 隧道发布。保持本机不休眠、不断网且相关进程运行，即可持续访问；免费隧道在重启或网络重连后可能更换域名，不提供付费 SLA。
+> 当前地址通过 Cloudflare Quick Tunnel HTTPS 发布。保持本机不休眠、不断网且相关进程运行，即可持续访问；免费隧道在重启或网络重连后可能更换域名，不提供付费 SLA。
 
 ## 已实现功能
 
@@ -42,7 +42,7 @@
 - 运行时：Cloudflare Workers 兼容运行时
 - 数据库：Cloudflare D1（SQLite）+ Drizzle ORM
 - 鉴权：PBKDF2-SHA256 密码哈希 + HttpOnly 签名会话 Cookie
-- 公网演示：localhost.run SSH 反向隧道
+- 公网演示：Cloudflare Quick Tunnel
 
 ## 一件上线
 
@@ -144,5 +144,5 @@ Schema 位于 `db/schema.ts`，迁移文件位于 `drizzle/`。
 ## GitHub
 
 - GitHub 源码：https://github.com/wine1133/tunan-jinsheng-waimai
-- 公网体验：https://b90f6fdc405820.app.lhr.life
+- 公网体验：https://accuracy-homeland-kong-core.trycloudflare.com
 - GitHub 保存完整代码，公网网址由运行中的全栈服务与 HTTPS 隧道提供。
