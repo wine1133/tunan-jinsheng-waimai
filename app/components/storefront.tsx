@@ -278,6 +278,7 @@ export default function Storefront({ initialView = "menu" }: StorefrontProps) {
             <div className="hero-copy">
               <div className="hero-kicker"><span className="pulse-dot" /> 南城小馆 · 今日现做</div>
               <h1>今晚这顿，<br /><em>交给兔南。</em></h1>
+              <p className="hero-warmth"><span>因为你的出现，</span>让这里有了温暖。</p>
               <p className="hero-subtitle">一锅热汤、一碗好饭，还有一只认真催你按时吃饭的小兔子。</p>
               <div className="hero-proof">
                 <div className="avatar-stack"><span>满</span><span>南</span><span>食</span></div>
