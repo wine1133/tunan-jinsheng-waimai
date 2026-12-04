@@ -1,0 +1,23 @@
+{
+  "name": "兔南今生外卖",
+  "short_name": "兔南外卖",
+  "description": "认真做饭，准时送到。兔南今生外卖手机 App。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f2e8",
+  "theme_color": "#ec5b36",
+  "lang": "zh-CN",
+  "categories": ["food", "shopping", "lifestyle"],
+  "icons": [
+    { "src": "/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "开始点餐", "short_name": "点餐", "url": "/#menu", "icons": [{ "src": "/app-icon-192.png", "sizes": "192x192" }] },
+    { "name": "我的订单", "short_name": "订单", "url": "/orders", "icons": [{ "src": "/app-icon-192.png", "sizes": "192x192" }] },
+    { "name": "商家后台", "short_name": "后台", "url": "/admin", "icons": [{ "src": "/app-icon-192.png", "sizes": "192x192" }] }
+  ]
+}
