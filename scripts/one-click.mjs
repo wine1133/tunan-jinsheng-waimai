@@ -8,7 +8,7 @@ const outLog = join(root, "preview.out.log");
 const errLog = join(root, "preview.err.log");
 let tunnelOut = join(root, "tunnel-current.out.log");
 const tunnelErr = join(root, "tunnel-current.err.log");
-const urlPattern = /https:\/\/[a-z0-9-]+\.(?:trycloudflare\.com|app\.lhr\.life)/;
+const urlPattern = /https:\/\/[a-z0-9.-]+\.(?:trycloudflare\.com|serveousercontent\.com|app\.lhr\.life)/;
 
 function log(message) { console.log(`\n[兔南上线] ${message}`); }
 function run(command, args) {
@@ -86,10 +86,24 @@ if (!publicUrl) {
       "-o", "ServerAliveCountMax=3", "-R", "80:localhost:3000", "nokey@localhost.run",
     ], tunnelOut, tunnelErrorPath);
   }
-  for (let i = 0; i < 20; i += 1) {
+  for (let i = 0; i < 12; i += 1) {
     await sleep(2000);
     publicUrl = readUrl(tunnelOut);
     if (publicUrl) break;
+  }
+  if (!publicUrl) {
+    log("Cloudflare 暂时繁忙，切换到备用公网隧道");
+    tunnelOut = join(root, `tunnel-${Date.now()}.out.log`);
+    const fallbackError = join(root, `tunnel-${Date.now()}.err.log`);
+    spawnHidden("C:\\Windows\\System32\\OpenSSH\\ssh.exe", [
+      "-T", "-o", "StrictHostKeyChecking=no", "-o", "ServerAliveInterval=30",
+      "-o", "ServerAliveCountMax=3", "-R", "80:localhost:3000", "serveo.net",
+    ], tunnelOut, fallbackError);
+    for (let i = 0; i < 20; i += 1) {
+      await sleep(2000);
+      publicUrl = readUrl(tunnelOut);
+      if (publicUrl) break;
+    }
   }
 }
 if (!publicUrl) throw new Error("公网隧道开通失败，请检查网络后重试");
