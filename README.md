@@ -4,11 +4,11 @@
 
 ## 当前公网入口
 
-- 顾客端：https://36a8128bc199fac1-117-64-66-148.serveousercontent.com
-- 商家端：https://36a8128bc199fac1-117-64-66-148.serveousercontent.com/admin
+- 顾客端：https://raw.githack.com/wine1133/tunan-jinsheng-waimai/main/docs/index.html
+- 商家端：https://raw.githack.com/wine1133/tunan-jinsheng-waimai/main/docs/index.html/admin
 - 后台演示账号：`admin` / `123456`
 
-> 当前地址通过 Serveo HTTPS Tunnel HTTPS 发布。保持本机不休眠、不断网且相关进程运行，即可持续访问；免费隧道在重启或网络重连后可能更换域名，不提供付费 SLA。
+> 当前地址通过 GitHub 静态演示（raw.githack CDN） HTTPS 发布。保持本机不休眠、不断网且相关进程运行，即可持续访问；免费隧道在重启或网络重连后可能更换域名，不提供付费 SLA。
 
 ## 已实现功能
 
@@ -152,5 +152,5 @@ Schema 位于 `db/schema.ts`，迁移文件位于 `drizzle/`。
 ## GitHub
 
 - GitHub 源码：https://github.com/wine1133/tunan-jinsheng-waimai
-- 公网体验：https://36a8128bc199fac1-117-64-66-148.serveousercontent.com
+- 公网体验：https://raw.githack.com/wine1133/tunan-jinsheng-waimai/main/docs/index.html
 - GitHub 保存完整代码，公网网址由运行中的全栈服务与 HTTPS 隧道提供。
